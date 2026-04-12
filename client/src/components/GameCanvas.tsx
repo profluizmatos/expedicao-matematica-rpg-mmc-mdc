@@ -11,10 +11,11 @@ const MAP_BG = 'https://d2xsxph8kpxj0f.cloudfront.net/310519663202167243/UpNpgoi
 const CHAR_SHEET = 'https://d2xsxph8kpxj0f.cloudfront.net/310519663202167243/UpNpgoiwsT3JWGjbLm4xXc/rpg_character_spritesheet-DvZtqFqetqeZXyzAbwYYHd.png';
 
 interface GameCanvasProps {
-  onStationInteract: (phase: Phase) => void;
+  onStationInteract: () => void;
   completedPhases: number[];
   currentPhase: number;
   gameStarted: boolean;
+  phases: Phase[];
 }
 
 interface PlayerPos {
@@ -27,7 +28,7 @@ interface TargetPos {
   y: number;
 }
 
-export default function GameCanvas({ onStationInteract, completedPhases, currentPhase, gameStarted }: GameCanvasProps) {
+export default function GameCanvas({ onStationInteract, completedPhases, currentPhase, gameStarted, phases }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playerRef = useRef<PlayerPos>({ x: PLAYER_START.x, y: PLAYER_START.y });
   const targetRef = useRef<TargetPos | null>(null);
@@ -80,7 +81,7 @@ export default function GameCanvas({ onStationInteract, completedPhases, current
         e.preventDefault();
         const stationPhaseIndex = nearStation;
         if (stationPhaseIndex === currentPhase) {
-          onStationInteract(PHASES[stationPhaseIndex]);
+          onStationInteract();
         }
       }
     };
@@ -121,7 +122,7 @@ export default function GameCanvas({ onStationInteract, completedPhases, current
         (playerRef.current.y - STATION_POSITIONS[stationIndex].y) ** 2
       );
       if (playerDist < 12) {
-        onStationInteract(PHASES[stationIndex]);
+        onStationInteract();
         return;
       }
       targetRef.current = { x: STATION_POSITIONS[stationIndex].x, y: STATION_POSITIONS[stationIndex].y };
@@ -211,7 +212,7 @@ export default function GameCanvas({ onStationInteract, completedPhases, current
             );
             if (targetDist < 6) {
               targetRef.current = null;
-              onStationInteract(PHASES[i]);
+              onStationInteract();
             }
           }
         }

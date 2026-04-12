@@ -127,6 +127,21 @@ export const PHASES: Phase[] = [
 ];
 
 // Station positions on the map (percentage-based for responsiveness)
+// Generate randomized station positions based on shuffled phases
+export function getRandomizedStationPositions(): { x: number; y: number }[] {
+  const basePositions = [
+    { x: 42, y: 18 },  // Position 1 - top area
+    { x: 60, y: 14 },  // Position 2 - top right
+    { x: 78, y: 32 },  // Position 3 - right
+    { x: 78, y: 55 },  // Position 4 - right lower
+    { x: 62, y: 72 },  // Position 5 - bottom right
+    { x: 42, y: 78 },  // Position 6 - bottom
+    { x: 28, y: 60 },  // Position 7 - left lower
+    { x: 10, y: 82 },  // Position 8 - bottom left
+  ];
+  return basePositions;
+}
+
 export const STATION_POSITIONS = [
   { x: 42, y: 18 },  // Fase 1 - Red (top area)
   { x: 60, y: 14 },  // Fase 2 - Orange (top right)
@@ -155,4 +170,19 @@ export function getPerformanceMessage(score: number): string {
   if (score >= 7) return "Muito bem! Sua expedição foi um grande sucesso!";
   if (score >= 5) return "Bom trabalho! Continue praticando para melhorar!";
   return "Não desista! A prática leva à perfeição. Tente novamente!";
+}
+
+// Fisher-Yates shuffle algorithm
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+// Generate randomized phases for each game session
+export function getRandomizedPhases(): Phase[] {
+  return shuffleArray(PHASES);
 }

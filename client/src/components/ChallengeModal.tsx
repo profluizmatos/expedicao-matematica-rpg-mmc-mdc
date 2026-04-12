@@ -20,7 +20,7 @@ export default function ChallengeModal({ phase, onComplete, onClose }: Challenge
   const [isCorrect, setIsCorrect] = useState(false);
   const [phaseScore, setPhaseScore] = useState(1.25);
   const [showExplanation, setShowExplanation] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(120);
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutos = 300 segundos
   const [timeExpired, setTimeExpired] = useState(false);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function ChallengeModal({ phase, onComplete, onClose }: Challenge
     setIsCorrect(false);
     setPhaseScore(1.25);
     setShowExplanation(false);
-    setTimeLeft(120);
+    setTimeLeft(300); // 5 minutos = 300 segundos
     setTimeExpired(false);
   }, [phase]);
 

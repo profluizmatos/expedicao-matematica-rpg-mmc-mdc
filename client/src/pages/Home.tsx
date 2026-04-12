@@ -3,13 +3,13 @@
 // Gerencia estados: título -> jogo -> resultado
 // ============================================================
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import TitleScreen from '@/components/TitleScreen';
 import GameCanvas from '@/components/GameCanvas';
 import GameHUD from '@/components/GameHUD';
 import ChallengeModal from '@/components/ChallengeModal';
 import ResultScreen from '@/components/ResultScreen';
-import { type Phase } from '@/lib/gameData';
+import { type Phase, getRandomizedPhases } from '@/lib/gameData';
 
 type GameState = 'title' | 'playing' | 'challenge' | 'result';
 
@@ -21,6 +21,15 @@ export default function Home() {
   const [phaseScores, setPhaseScores] = useState<number[]>([]);
   const [totalScore, setTotalScore] = useState(0);
   const [activeChallenge, setActiveChallenge] = useState<Phase | null>(null);
+  const [randomizedPhases, setRandomizedPhases] = useState<Phase[]>([]);
+
+  // Memoize randomized phases to avoid re-randomizing on every render
+  const phasesForGame = useMemo(() => {
+    if (randomizedPhases.length === 0) {
+      return getRandomizedPhases();
+    }
+    return randomizedPhases;
+  }, [randomizedPhases]);
 
   const handleStart = (name: string) => {
     setPlayerName(name);
@@ -29,12 +38,15 @@ export default function Home() {
     setCompletedPhases([]);
     setPhaseScores([]);
     setTotalScore(0);
+    setRandomizedPhases(getRandomizedPhases());
   };
 
-  const handleStationInteract = useCallback((phase: Phase) => {
+  const handleStationInteract = useCallback(() => {
+    // Get the current phase from randomized phases
+    const phase = phasesForGame[currentPhase];
     setActiveChallenge(phase);
     setGameState('challenge');
-  }, []);
+  }, [currentPhase, phasesForGame]);
 
   const handleChallengeComplete = (score: number) => {
     const newPhaseScores = [...phaseScores, score];
@@ -93,6 +105,7 @@ export default function Home() {
         completedPhases={completedPhases}
         currentPhase={currentPhase}
         gameStarted={gameState === 'playing'}
+        phases={phasesForGame}
       />
 
       {/* HUD overlay */}
@@ -104,7 +117,7 @@ export default function Home() {
       />
 
       {/* Challenge modal */}
-      {gameState === 'challenge' && (
+      {gameState === 'challenge' && activeChallenge && (
         <ChallengeModal
           phase={activeChallenge}
           onComplete={handleChallengeComplete}
