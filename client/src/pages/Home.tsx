@@ -1,25 +1,116 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+// ============================================================
+// Home - Controlador principal do jogo RPG
+// Gerencia estados: título -> jogo -> resultado
+// ============================================================
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Best Practices, Design Guide and Common Pitfalls
- */
+import { useState, useCallback } from 'react';
+import TitleScreen from '@/components/TitleScreen';
+import GameCanvas from '@/components/GameCanvas';
+import GameHUD from '@/components/GameHUD';
+import ChallengeModal from '@/components/ChallengeModal';
+import ResultScreen from '@/components/ResultScreen';
+import { type Phase } from '@/lib/gameData';
+
+type GameState = 'title' | 'playing' | 'challenge' | 'result';
+
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const [gameState, setGameState] = useState<GameState>('title');
+  const [playerName, setPlayerName] = useState('');
+  const [currentPhase, setCurrentPhase] = useState(0);
+  const [completedPhases, setCompletedPhases] = useState<number[]>([]);
+  const [phaseScores, setPhaseScores] = useState<number[]>([]);
+  const [totalScore, setTotalScore] = useState(0);
+  const [activeChallenge, setActiveChallenge] = useState<Phase | null>(null);
+
+  const handleStart = (name: string) => {
+    setPlayerName(name);
+    setGameState('playing');
+    setCurrentPhase(0);
+    setCompletedPhases([]);
+    setPhaseScores([]);
+    setTotalScore(0);
+  };
+
+  const handleStationInteract = useCallback((phase: Phase) => {
+    setActiveChallenge(phase);
+    setGameState('challenge');
+  }, []);
+
+  const handleChallengeComplete = (score: number) => {
+    const newPhaseScores = [...phaseScores, score];
+    const newTotalScore = totalScore + score;
+    const newCompleted = [...completedPhases, currentPhase];
+    const nextPhase = currentPhase + 1;
+
+    setPhaseScores(newPhaseScores);
+    setTotalScore(newTotalScore);
+    setCompletedPhases(newCompleted);
+    setActiveChallenge(null);
+
+    if (nextPhase >= 8) {
+      setGameState('result');
+    } else {
+      setCurrentPhase(nextPhase);
+      setGameState('playing');
+    }
+  };
+
+  const handleChallengeClose = () => {
+    setActiveChallenge(null);
+    setGameState('playing');
+  };
+
+  const handleRestart = () => {
+    setGameState('title');
+    setPlayerName('');
+    setCurrentPhase(0);
+    setCompletedPhases([]);
+    setPhaseScores([]);
+    setTotalScore(0);
+    setActiveChallenge(null);
+  };
+
+  if (gameState === 'title') {
+    return <TitleScreen onStart={handleStart} />;
+  }
+
+  if (gameState === 'result') {
+    return (
+      <ResultScreen
+        totalScore={totalScore}
+        playerName={playerName}
+        phaseScores={phaseScores}
+        onRestart={handleRestart}
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="w-screen h-screen overflow-hidden bg-[#1a1a2e]">
+      {/* Game canvas */}
+      <GameCanvas
+        onStationInteract={handleStationInteract}
+        completedPhases={completedPhases}
+        currentPhase={currentPhase}
+        gameStarted={gameState === 'playing'}
+      />
+
+      {/* HUD overlay */}
+      <GameHUD
+        currentPhase={currentPhase}
+        completedPhases={completedPhases}
+        totalScore={totalScore}
+        playerName={playerName}
+      />
+
+      {/* Challenge modal */}
+      {gameState === 'challenge' && (
+        <ChallengeModal
+          phase={activeChallenge}
+          onComplete={handleChallengeComplete}
+          onClose={handleChallengeClose}
+        />
+      )}
     </div>
   );
 }
